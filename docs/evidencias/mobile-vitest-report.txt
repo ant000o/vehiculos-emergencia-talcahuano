@@ -1,0 +1,17 @@
+
+> vehiculos-emergencia-talcahuano@0.1.0 qa:mobile
+> vitest run --root apps/mobile
+
+
+ RUN  v2.1.9 /home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/apps/mobile
+
+ ✓ src/qa-mobile-rbac.spec.ts (4 tests) 4ms
+ ✓ src/qa-mobile-flujos.spec.ts (3 tests) 3ms
+ ✓ src/qa-mobile.spec.ts (6 tests) 4ms
+ ✓ src/qa-mobile-sesion.spec.ts (2 tests) 5ms
+
+ Test Files  4 passed (4)
+      Tests  15 passed (15)
+   Start at  22:29:25
+   Duration  318ms (transform 172ms, setup 0ms, collect 292ms, tests 16ms, environment 1ms, prepare 257ms)
+

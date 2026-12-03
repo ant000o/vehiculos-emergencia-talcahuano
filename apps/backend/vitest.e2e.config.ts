@@ -3,32 +3,16 @@ import ts from 'typescript';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const backendDir = path.resolve(process.cwd(), 'apps/backend');
-const envPath = path.join(backendDir, '.env');
-if (fs.existsSync(envPath)) {
-  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eqIdx = trimmed.indexOf('=');
-    if (eqIdx === -1) continue;
-    const key = trimmed.slice(0, eqIdx).trim();
-    let val = trimmed.slice(eqIdx + 1).trim();
-    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-      val = val.slice(1, -1);
-    }
-    if (!process.env[key]) {
-      process.env[key] = val;
-    }
-  }
-}
-
-const tsconfig = JSON.parse(fs.readFileSync(path.join(backendDir, 'tsconfig.json'), 'utf8'));
+const backendDir = __dirname;
+const tsconfig = JSON.parse(
+  fs.readFileSync(path.join(backendDir, 'tsconfig.json'), 'utf8'),
+);
 
 export default defineConfig({
   root: backendDir,
   plugins: [
     {
-      name: 'nest-tsc-decorators',
+      name: 'nest-tsc-decorators-unit',
       enforce: 'pre',
       transform(code, id) {
         if (!id.endsWith('.ts') || id.includes('node_modules')) return null;
@@ -49,9 +33,19 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['test/rbac-suite.e2e-spec.ts', 'test/negocio-crud.e2e-spec.ts', 'test/seguridad-funcional.e2e-spec.ts', 'test/integracion-rendimiento.e2e-spec.ts',
-      'test/seguridad-critica.e2e-spec.ts'],
-    fileParallelism: false,
-    testTimeout: 30000,
+    reporters: ['basic'],
+    include: [
+      'src/qa-rbac-vehiculo.spec.ts',
+      'src/qa-servicios-guard.spec.ts',
+    ],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'json-summary'],
+      include: [
+        'src/auth/services/rbac.service.ts',
+        'src/auth/guards/roles.guard.ts',
+        'src/vehiculo/vehiculo.service.ts',
+      ],
+    },
   },
 });

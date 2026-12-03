@@ -1,0 +1,23 @@
+✘ [ERROR] Could not resolve "/home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/apps/backend/vitest.unit.config.ts"
+
+failed to load config from /home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/apps/backend/vitest.unit.config.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Startup Error ⎯⎯⎯⎯⎯⎯⎯⎯
+Error: Build failed with 1 error:
+error: Could not resolve "/home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/apps/backend/vitest.unit.config.ts"
+    at failureErrorWithLog (/home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/node_modules/esbuild/lib/main.js:1472:15)
+    at /home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/node_modules/esbuild/lib/main.js:945:25
+    at runOnEndCallbacks (/home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/node_modules/esbuild/lib/main.js:1315:45)
+    at buildResponseToResult (/home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/node_modules/esbuild/lib/main.js:943:7)
+    at /home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/node_modules/esbuild/lib/main.js:970:16
+    at responseCallbacks.<computed> (/home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/node_modules/esbuild/lib/main.js:622:9)
+    at handleIncomingPacket (/home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/node_modules/esbuild/lib/main.js:677:12)
+    at Socket.readFromStdout (/home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/node_modules/esbuild/lib/main.js:600:7)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12) {
+  errors: [Getter/Setter],
+  warnings: [Getter/Setter]
+}
+
+
+

@@ -1,0 +1,32 @@
+
+> vehiculos-emergencia-talcahuano@0.1.0 qa:web
+> vitest run --root apps/web
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/apps/web
+
+stderr | src/qa-web.spec.tsx > QA Web - Cliente HTTP e Interceptor JWT (apiClient.ts) > QA-WEB-07: Ante respuesta HTTP 401 limpia accessToken y lanza ApiError con mensaje de NestJS
+Not implemented: navigation to another Document
+
+stderr | src/qa-web.spec.tsx > QA Web - Protección de Rutas RBAC (ProtectedRoute.tsx) > QA-WEB-08: Redirige a /login si el usuario no está autenticado
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/qa-web.spec.tsx (10 tests) 28ms
+stderr | src/qa-web-formularios.spec.tsx > QA Frontend - Formulario de Inicio de Sesión (LoginPage.tsx) > QA-FE-01: Muestra errores de validación cuando se envía vacío
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+stderr | src/qa-web-vistas-rbac.spec.tsx > QA Frontend - Flota y Filtrado Reactivo (VehiculosPage.tsx) > QA-FE-12: Filtra vehículos instantáneamente por texto y estado para rol GLOBAL
+⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+ ✓ src/qa-web-vistas-rbac.spec.tsx (5 tests) 120ms
+ ✓ src/qa-web-formularios.spec.tsx (10 tests) 246ms
+
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  22:29:23
+   Duration  995ms (transform 211ms, setup 0ms, collect 566ms, tests 395ms, environment 1.02s, prepare 197ms)
+

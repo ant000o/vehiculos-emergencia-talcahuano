@@ -1,0 +1,17 @@
+
+> vehiculos-emergencia-talcahuano@0.1.0 qa:e2e
+> playwright test --config apps/web/playwright.config.ts --reporter=list
+
+[WebServer] The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+Running 7 tests using 1 worker
+
+  ✓  1 apps/web/e2e/qa-flujos.spec.ts:20:3 › QA E2E Navegador Real (Playwright) - Vehículos de Emergencia Talcahuano › QA-E2E-01: Validación de formulario y rechazo de credenciales inválidas en /login (2.9s)
+  ✓  2 apps/web/e2e/qa-flujos.spec.ts:37:3 › QA E2E Navegador Real (Playwright) - Vehículos de Emergencia Talcahuano › QA-E2E-02: Sesión Administrador carga Dashboard KPI, Vehículos, Despachos y Mantenciones sin errores de consola (8.1s)
+  ✓  3 apps/web/e2e/qa-flujos.spec.ts:72:3 › QA E2E Navegador Real (Playwright) - Vehículos de Emergencia Talcahuano › QA-E2E-03: Rol Bombero (sin permiso administrativo) es redirigido si intenta entrar por URL a /permisos (2.2s)
+  ✓  4 apps/web/e2e/qa-flujos.spec.ts:91:3 › QA E2E Navegador Real (Playwright) - Vehículos de Emergencia Talcahuano › QA-E2E-04: Renderizado cartográfico real de Grifos en Talcahuano (/grifos) con Leaflet sin errores (3.2s)
+  ✓  5 apps/web/e2e/qa-flujos.spec.ts:114:3 › QA E2E Navegador Real (Playwright) - Vehículos de Emergencia Talcahuano › QA-E2E-05: Rol Mecánico accede a /mantenciones pero es bloqueado si intenta entrar a /despachos (2.2s)
+  ✓  6 apps/web/e2e/qa-flujos.spec.ts:133:3 › QA E2E Navegador Real (Playwright) - Vehículos de Emergencia Talcahuano › P5-E2E-06: Navega a historial de estados/cambios y al cerrar sesión redirige a /login (6.1s)
+  ✓  7 apps/web/e2e/qa-flujos.spec.ts:168:3 › QA E2E Navegador Real (Playwright) - Vehículos de Emergencia Talcahuano › P5-E2E-07: Recuperación controlada ante navegación a ruta inexistente (1.0s)
+
+  7 passed (33.6s)

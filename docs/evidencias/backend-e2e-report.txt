@@ -1,0 +1,45 @@
+
+> vehiculos-emergencia-talcahuano@0.1.0 qa:backend
+> vitest run --config apps/backend/vitest.e2e.config.ts
+
+
+ RUN  v2.1.9 /home/dsk1siao/Escritorio/Capstone/vehiculos-emergencia-talcahuano/apps/backend
+
+ ✓ test/rbac-suite.e2e-spec.ts (11 tests) 13401ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Administrador (Superadmin) > Acceso total GLOBAL a todos los módulos y visualización de RUT 2009ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Comandante > Acceso GLOBAL a módulos pero con RUT oculto en usuarios 1469ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Director (Alcance COMPANY e intentos de cruce) > Director Cía 11 solo ve vehículos de su compañía y es rechazado al acceder a Cía 12 2428ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Director (Alcance COMPANY e intentos de cruce) > Director Cía 11 es rechazado si intenta acceder a usuarios de Cía 12 569ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Capitán > Capitán no tiene acceso a Dashboard KPI (alcance NONE -> 403) 426ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Capitán > Capitán no puede crear mantenciones en vehículos de otra compañía 427ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Bombero (Alcance PARTICIPATION) > Bombero solo accede a despachos donde participó en la tripulación 1305ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Bombero (Alcance PARTICIPATION) > Bombero es rechazado al intentar acceder a módulos sin permiso (usuarios, inventario, mantenciones) 853ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Mecánico > Mecánico no puede consultar despachos ni usuarios (403) 710ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Mecánico > Mecánico sí puede consultar mantenciones de su compañía 437ms
+   ✓ RBAC & Scope Authorization Suite (e2e) > Rol: Central > Central accede a despachos pero es bloqueado en inventario y mantenciones 1139ms
+ ✓ test/seguridad-critica.e2e-spec.ts (5 tests) 4334ms
+   ✓ P9-SEG-CRITICA: Controles Imprescindibles de JWT, RBAC, Alcance (IDOR) y Validación > P9-SEG-05: GET /movimientos-inventario con alcance COMPANY no expone movimientos de otras compañías 602ms
+   ✓ P9-SEG-CRITICA: Controles Imprescindibles de JWT, RBAC, Alcance (IDOR) y Validación > P9-SEG-02: Bloquea con 403 mutaciones en controladores protegidos por RolesGuard cuando el rol no tiene permiso 1018ms
+   ✓ P9-SEG-CRITICA: Controles Imprescindibles de JWT, RBAC, Alcance (IDOR) y Validación > P9-SEG-03: Impide crear movimientos de inventario en artículos de otra compañía bajo alcance COMPANY 437ms
+   ✓ P9-SEG-CRITICA: Controles Imprescindibles de JWT, RBAC, Alcance (IDOR) y Validación > P9-SEG-04: Rechaza payloads inválidos con 400 y no falla con 500 ante caracteres especiales en filtros 731ms
+ ✓ test/seguridad-funcional.e2e-spec.ts (4 tests) 3321ms
+   ✓ P1-FUNC y P2-SEG: Seguridad JWT, Alcance/IDOR, Robustez de Entrada y Validaciones (e2e) > P2-SEG-02: Verifica aislamiento por compañía (COMPANY) ante consulta e intento de mutación de vehículo ajeno 1568ms
+ ✓ test/negocio-crud.e2e-spec.ts (3 tests) 6644ms
+   ✓ CRUD Operativo e Integridad de Negocio (e2e) > QA-BE-CRUD-02: Consulta catálogos operativos reales (compañías, vehículos, grifos y dashboard KPI) 1318ms
+   ✓ CRUD Operativo e Integridad de Negocio (e2e) > QA-BE-CRUD-03: Ciclo de vida completo de Mantención (POST -> GET -> PATCH -> DELETE) con limpieza garantizada en BD 3924ms
+(node:28766) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 listening listeners added to [Server]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28766) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Server]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:28766) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Server]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+stdout | test/integracion-rendimiento.e2e-spec.ts > P3-INT: Integración Relacional y Medición Real de Rendimiento/Concurrencia (e2e) > P3-INT-02: Mide latencia real y concurrencia (15 peticiones simultáneas) en endpoints operativos
+[METRICA REAL P3-INT-02] Peticiones=15 | TotalRafaga=1281.3ms | Min=150.5ms | Promedio=908.9ms | Max=1280.9ms
+
+ ✓ test/integracion-rendimiento.e2e-spec.ts (2 tests) 4551ms
+   ✓ P3-INT: Integración Relacional y Medición Real de Rendimiento/Concurrencia (e2e) > P3-INT-01: Verifica subrecursos relacionales de vehículo y rechaza referencia a vehículo inexistente sin 500 1880ms
+   ✓ P3-INT: Integración Relacional y Medición Real de Rendimiento/Concurrencia (e2e) > P3-INT-02: Mide latencia real y concurrencia (15 peticiones simultáneas) en endpoints operativos 1282ms
+
+ Test Files  5 passed (5)
+      Tests  25 passed (25)
+   Start at  22:28:47
+   Duration  36.10s (transform 726ms, setup 0ms, collect 3.15s, tests 32.25s, environment 1ms, prepare 218ms)
+

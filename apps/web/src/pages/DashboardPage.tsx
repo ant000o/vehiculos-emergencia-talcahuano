@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ExportarGastosCSV } from '../components/ExportarGastosCSV';
+import { AlertasMantencion } from '../components/AlertasMantencion';
 import { useAuth } from '../context/useAuth';
 import {
   obtenerDashboard,
@@ -139,52 +140,11 @@ export function DashboardPage() {
       <h1 className="dashboard__title">Dashboard Analítico y Reportes KPI</h1>
 
       {/* Alertas de Mantenimiento Preventivo (Rutina cada 10.000 km) */}
-      {alertas.length > 0 && (
-        <div
-          style={{
-            backgroundColor: '#fffbeb',
-            border: '1px solid #fef3c7',
-            borderLeft: '4px solid #f59e0b',
-            borderRadius: 'var(--radius-sm)',
-            padding: '14px 18px',
-            marginBottom: 'var(--space-6)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '1.25rem' }}>⚠️</span>
-              <strong style={{ color: '#92400e', fontSize: '0.9375rem' }}>
-                Alertas de Mantenimiento Preventivo
-              </strong>
-            </div>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            {alertas.map((a) => (
-              <span
-                key={a.id_vehiculo}
-                style={{
-                  backgroundColor: a.nivel_alerta === 'critica' ? 'rgba(239, 68, 68, 0.12)' : 'rgba(245, 158, 11, 0.12)',
-                  color: a.nivel_alerta === 'critica' ? '#b91c1c' : '#92400e',
-                  border: `1px solid ${a.nivel_alerta === 'critica' ? 'rgba(239, 68, 68, 0.25)' : 'rgba(245, 158, 11, 0.25)'}`,
-                  padding: '5px 12px',
-                  borderRadius: '999px',
-                  fontSize: '0.8125rem',
-                  fontWeight: 500,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <strong>{a.patente}</strong> ({a.marca} {a.modelo}): {a.motivo_alerta} — Kilometros:{' '}
-                {Number(a.kilometraje).toLocaleString('es-CL')} km
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      <AlertasMantencion
+        alertas={alertas}
+        puedeRegistrar={hasPermission('mantenciones', 'create') || userRolLower === 'administrador'}
+        mostrarCompania={!user.id_compania || getScope('dashboard') === 'GLOBAL'}
+      />
 
       {puedeVerGraficosYDetalles && (
         <div className="dashboard__charts-grid">

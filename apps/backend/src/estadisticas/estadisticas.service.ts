@@ -167,12 +167,15 @@ export class EstadisticasService {
           v.modelo,
           COALESCE(v.kilometraje, 0)::int AS kilometraje,
           v.estado_operativo,
+          v.id_compania,
+          c.nombre AS compania,
           MAX(m.fecha_ingreso) AS ultima_mantencion,
           COALESCE(MAX(m.kilometraje), 0)::int AS km_ultima_mantencion
         FROM vehiculo v
         LEFT JOIN mantencion m ON m.id_vehiculo = v.id_vehiculo
+        LEFT JOIN compania c ON c.id_compania = v.id_compania
         ${ciaFilter}
-        GROUP BY v.id_vehiculo, v.patente, v.marca, v.modelo, v.kilometraje, v.estado_operativo
+        GROUP BY v.id_vehiculo, v.patente, v.marca, v.modelo, v.kilometraje, v.estado_operativo, v.id_compania, c.nombre
       ),
       calculo_ciclo AS (
         SELECT
@@ -190,6 +193,8 @@ export class EstadisticasService {
         cc.modelo,
         cc.kilometraje,
         cc.estado_operativo,
+        cc.id_compania,
+        cc.compania,
         cc.ultima_mantencion,
         cc.proximo_km_mantencion,
         (cc.proximo_km_mantencion - cc.kilometraje) AS km_restantes,

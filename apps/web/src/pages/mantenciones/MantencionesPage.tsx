@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState, useMemo, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import {
   listarMantenciones,
@@ -17,6 +18,8 @@ import {
 } from '../../services/vehiculos';
 import { listarArticulos, descontarRepuesto, type ArticuloInventario } from '../../services/inventario';
 import { Modal } from '../../components/Modal';
+import { AlertasMantencion } from '../../components/AlertasMantencion';
+import { obtenerAlertasMantencion, type AlertaMantencion } from '../../services/estadisticas';
 import './mantenciones.css';
 
 export function MantencionesPage() {
@@ -37,6 +40,8 @@ export function MantencionesPage() {
 
   const [mantenciones, setMantenciones] = useState<Mantencion[]>([]);
   const [vehiculos, setVehiculos] = useState<Vehiculo[]>([]);
+  const [alertas, setAlertas] = useState<AlertaMantencion[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [companias, setCompanias] = useState<CompaniaOption[]>([]);
   const [articulos, setArticulos] = useState<ArticuloInventario[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -120,7 +125,27 @@ export function MantencionesPage() {
 
   useEffect(() => {
     cargarDatos();
+    // Alertas de preventiva (alcance según rol). Si el rol no tiene acceso, simplemente no se muestran.
+    obtenerAlertasMantencion()
+      .then(setAlertas)
+      .catch(() => setAlertas([]));
   }, []);
+
+  // Deep-link desde una alerta: /mantenciones?vehiculo=<id> abre el formulario con el vehículo precargado.
+  useEffect(() => {
+    const idParam = searchParams.get('vehiculo');
+    if (!idParam || isLoading || !puedeCrearMantencion) return;
+    const veh = vehiculos.find((v) => v.id_vehiculo === Number(idParam));
+    if (veh) {
+      setErrorForm(null);
+      setFormTipo('preventiva');
+      setFormIdCompania(String(veh.id_compania ?? ''));
+      setFormIdVehiculo(veh.id_vehiculo);
+      setFormKilometraje(veh.kilometraje != null ? Number(veh.kilometraje) : '');
+      setModo('crear');
+    }
+    setSearchParams({}, { replace: true });
+  }, [searchParams, isLoading, vehiculos, puedeCrearMantencion]);
 
   useEffect(() => {
     if (mantencionDetalle) {
@@ -422,6 +447,14 @@ export function MantencionesPage() {
           </button>
         )}
       </div>
+
+      {modo === 'lista' && (
+        <AlertasMantencion
+          alertas={alertas}
+          puedeRegistrar={puedeCrearMantencion}
+          mostrarCompania={puedeVerTodasCompanias}
+        />
+      )}
 
       {/* FORMULARIO DE NUEVA MANTENCIÓN */}
       {modo === 'crear' ? (

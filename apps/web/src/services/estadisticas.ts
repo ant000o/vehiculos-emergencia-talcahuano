@@ -40,6 +40,8 @@ export interface AlertaMantencion {
   modelo: string;
   kilometraje: number;
   estado_operativo: string;
+  id_compania?: number | null;
+  compania?: string | null;
   ultima_mantencion: string | null;
   motivo_alerta: string;
   nivel_alerta: 'critica' | 'advertencia';

@@ -11,7 +11,7 @@ export class DespachoRespuesta {
   @PrimaryColumn({ type: 'int' })
   id_despacho: number;
 
-  @ManyToOne(() => DespachoEmergencia, { onDelete: 'CASCADE' })
+  @ManyToOne(() => DespachoEmergencia, (d) => d.respuestas, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'id_despacho' })
   despacho: DespachoEmergencia;
 

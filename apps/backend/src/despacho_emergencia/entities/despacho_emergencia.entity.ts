@@ -3,6 +3,7 @@ import { Vehiculo } from '../../vehiculo/entities/vehiculo.entity';
 import { Grifo } from '../../grifo/entities/grifo.entity';
 import { Compania } from '../../compania/entities/compania.entity';
 import { DespachoPersonal } from '../../despacho_personal/entities/despacho_personal.entity';
+import { DespachoRespuesta } from './despacho_respuesta.entity';
 import { EstadoEmergencia } from '../../common/enums/estados.enum';
 
 @Entity('despacho_emergencia')
@@ -53,4 +54,8 @@ export class DespachoEmergencia {
 
   @OneToMany(() => DespachoPersonal, (dp) => dp.despacho)
   tripulacion: DespachoPersonal[];
+
+  // Respuestas "voy / no voy" de bomberos notificados que no están en la tripulación.
+  @OneToMany(() => DespachoRespuesta, (r) => r.despacho)
+  respuestas: DespachoRespuesta[];
 }

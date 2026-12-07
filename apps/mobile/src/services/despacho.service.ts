@@ -30,7 +30,14 @@ export async function finalizarDespacho(id: number): Promise<DespachoEmergencia>
 
 export type DecisionApoyo = 'voy' | 'no_voy';
 
-
-export async function responderApoyo(id: number, decision: DecisionApoyo): Promise<void> {
-  await api.post(`/despachos-emergencia/${id}/respuesta`, { decision });
+// El backend devuelve el despacho completo para poder mostrarlo de inmediato.
+export async function responderApoyo(
+  id: number,
+  decision: DecisionApoyo,
+): Promise<DespachoEmergencia | null> {
+  const { data } = await api.post<{ despacho?: DespachoEmergencia }>(
+    `/despachos-emergencia/${id}/respuesta`,
+    { decision },
+  );
+  return data?.despacho ?? null;
 }

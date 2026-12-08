@@ -37,7 +37,7 @@ export class VehiculoController {
   /** GET /vehiculos?estado=operativo&q=Mercedes&page=1&limit=20&id_compania=11 */
   @RequirePermission('vehiculos', 'view')
   @Get()
-  findAll(
+  async findAll(
     @Req() req: any,
     @Query('estado') estado?: EstadoVehiculo,
     @Query('q') q?: string,
@@ -46,10 +46,13 @@ export class VehiculoController {
     @Query('id_compania') idCompania?: string,
   ) {
     let cid: number | undefined;
+    let idsExtra: number[] = [];
 
     if (req.rbacScope === 'COMPANY') {
       // Alcance de compañía: forzado estrictamente desde el usuario autenticado
       cid = Number(req.user?.id_compania);
+      // Además ve el vehículo de los despachos en que participa.
+      idsExtra = await this.service.idsVehiculosDeMisDespachos(Number(req.user?.sub));
     } else {
       // Alcance GLOBAL: permite filtrar por compañía opcionalmente
       cid = idCompania ? +idCompania : undefined;
@@ -61,6 +64,7 @@ export class VehiculoController {
       page: page ? +page : 1,
       limit: limit ? +limit : 50,
       id_compania: cid,
+      ids_extra: idsExtra,
     });
   }
 
@@ -77,7 +81,11 @@ export class VehiculoController {
   async findOne(@Req() req: any, @Param('id', ParseIntPipe) id: number) {
     const item = await this.service.findOne(id);
     if (req.rbacScope === 'COMPANY' && item.id_compania !== Number(req.user?.id_compania)) {
-      throw new ForbiddenException('Acceso denegado: el vehículo pertenece a otra compañía');
+      // Excepción: el vehículo de un despacho en que el usuario participa.
+      const extra = await this.service.idsVehiculosDeMisDespachos(Number(req.user?.sub));
+      if (!extra.includes(Number(id))) {
+        throw new ForbiddenException('Acceso denegado: el vehículo pertenece a otra compañía');
+      }
     }
     return item;
   }

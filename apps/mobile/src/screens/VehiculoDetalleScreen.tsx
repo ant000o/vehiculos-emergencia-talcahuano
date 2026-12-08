@@ -79,8 +79,15 @@ export default function VehiculoDetalleScreen({ route, navigation }: any) {
             setError(null);
           }
         })
-        .catch(() => {
-          if (activo) setError('No se pudo cargar el último registro de operatividad.');
+        .catch((err: any) => {
+          if (!activo) return;
+          // Sin acceso a operatividad (p. ej. bombero): se muestra el vehículo sin niveles.
+          if (err?.response?.status === 403) {
+            setUltimoRegistro(null);
+            setError(null);
+          } else {
+            setError('No se pudo cargar el último registro de operatividad.');
+          }
         })
         .finally(() => {
           if (activo) setCargando(false);

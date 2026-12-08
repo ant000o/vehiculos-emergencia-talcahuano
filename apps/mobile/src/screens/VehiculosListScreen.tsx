@@ -78,13 +78,15 @@ export default function VehiculosListScreen({ navigation }: any) {
 
   async function cargarVehiculos() {
     try {
-      const [vehiculosData, registrosMap] = await Promise.all([
-        listarVehiculos(busquedaRef.current),
-        obtenerUltimosRegistrosPorVehiculo(),
-      ]);
+      const vehiculosData = await listarVehiculos(busquedaRef.current);
       setVehiculos(vehiculosData);
-      setUltimosRegistros(registrosMap);
       setError(null);
+
+      try {
+        setUltimosRegistros(await obtenerUltimosRegistrosPorVehiculo());
+      } catch {
+        setUltimosRegistros(new Map());
+      }
     } catch {
       setError('No se pudo cargar el listado de vehículos.');
     }

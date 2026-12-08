@@ -112,8 +112,12 @@ export function DespachosPage() {
     if (!user?.id) {
       return [];
     }
-    return despachos.filter((d) =>
-      d.tripulacion?.some((t) => Number(t.id_usuario) === Number(user.id)),
+    return despachos.filter(
+      (d) =>
+        d.tripulacion?.some((t) => Number(t.id_usuario) === Number(user.id)) ||
+        d.respuestas?.some(
+          (r) => Number(r.id_usuario) === Number(user.id) && r.decision === 'voy',
+        ),
     );
   }, [despachos, puedeVerTodoElHistorico, user?.id]);
 
@@ -173,8 +177,11 @@ export function DespachosPage() {
         ? 'despacho-card--controlado'
         : 'despacho-card--cancelado';
 
+    const apoyosConfirmados = (d.respuestas ?? []).filter((r) => r.decision === 'voy');
     const participoUsuario = Boolean(
-      user?.id && d.tripulacion?.some((t) => Number(t.id_usuario) === Number(user.id)),
+      user?.id &&
+        (d.tripulacion?.some((t) => Number(t.id_usuario) === Number(user.id)) ||
+          apoyosConfirmados.some((r) => Number(r.id_usuario) === Number(user.id))),
     );
 
     return (
@@ -282,6 +289,25 @@ export function DespachosPage() {
               </span>
             )}
           </div>
+           {/* Bomberos que respondieron "voy a apoyar" desde la app móvil */}
+          {apoyosConfirmados.length > 0 && (
+            <div className="despacho-card__crew-box">
+              <div className="despacho-card__crew-title">
+                <span>Apoyo confirmado</span>
+                <span>{apoyosConfirmados.length} en camino</span>
+              </div>
+              <div className="despacho-card__crew-list">
+                {apoyosConfirmados.map((r) => (
+                  <span key={`${d.id_despacho}-apoyo-${r.id_usuario}`} className="despacho-card__crew-item">
+                    <span className="despacho-card__crew-role">[Apoyo]</span>
+                    <span>
+                      {r.usuario ? `${r.usuario.nombre} ${r.usuario.apellidos}` : `ID #${r.id_usuario}`}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Acciones de Despacho */}

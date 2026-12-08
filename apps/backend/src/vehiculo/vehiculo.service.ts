@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, Repository } from 'typeorm';
+import { ILike, In, Repository } from 'typeorm';
 
 import {
   MAINTENANCE_INTERVAL_KM,
@@ -72,11 +72,12 @@ export class VehiculoService {
       estado?: EstadoVehiculo;
       q?: string;
       page?: number;
-      limit?: number;
+            limit?: number;
       id_compania?: number;
+      ids_extra?: number[];
     } = {},
   ) {
-    const { estado, q, page = 1, limit = 50, id_compania } = opts;
+    const { estado, q, page = 1, limit = 50, id_compania, ids_extra } = opts;
 
     // Evitar páginas y límites inválidos.
     const currentPage = Math.max(1, Math.floor(page));
@@ -85,27 +86,26 @@ export class VehiculoService {
       Math.max(1, Math.floor(limit)),
     );
 
-    const where: any[] = [];
     const search = q?.trim();
-    const ciaFilter = id_compania ? { id_compania } : {};
+    const estadoFilter = estado ? { estado_operativo: estado } : {};
 
-    if (search) {
-      const pattern = ILike(`%${search}%`);
-      const estadoFilter = estado
-        ? { estado_operativo: estado }
-        : {};
+    const base: any[] = search
+      ? [
+          { patente: ILike(`%${search}%`), ...estadoFilter },
+          { nomenclatura: ILike(`%${search}%`), ...estadoFilter },
+          { marca: ILike(`%${search}%`), ...estadoFilter },
+          { modelo: ILike(`%${search}%`), ...estadoFilter },
+        ]
+      : [{ ...estadoFilter }];
 
-      where.push(
-        { patente: pattern, ...estadoFilter, ...ciaFilter },
-        { nomenclatura: pattern, ...estadoFilter, ...ciaFilter },
-        { marca: pattern, ...estadoFilter, ...ciaFilter },
-        { modelo: pattern, ...estadoFilter, ...ciaFilter },
-      );
-    } else {
-      const baseFilter = { ...(estado ? { estado_operativo: estado } : {}), ...ciaFilter };
-      if (Object.keys(baseFilter).length > 0) {
-        where.push(baseFilter);
+    const where: any[] = [];
+    if (id_compania) {
+      where.push(...base.map((c) => ({ ...c, id_compania })));
+      if (ids_extra && ids_extra.length > 0) {
+        where.push(...base.map((c) => ({ ...c, id_vehiculo: In(ids_extra) })));
       }
+    } else {
+      where.push(...base.filter((c) => Object.keys(c).length > 0));
     }
 
     const [items, total] = await this.repo.findAndCount({
@@ -162,6 +162,28 @@ export class VehiculoService {
     };
   }
 
+    // ============================================================
+  // VEHICULOS DE LOS DESPACHOS EN QUE PARTICIPA UN USUARIO
+  // ============================================================
+
+  async idsVehiculosDeMisDespachos(idUsuario: number): Promise<number[]> {
+    if (!idUsuario) return [];
+    const filas = await this.repo.query(
+      `SELECT DISTINCT d.id_vehiculo
+        FROM despacho_emergencia d
+        WHERE d.estado_emergencia IN ('en_curso', 'controlada')
+          AND (
+            EXISTS (SELECT 1 FROM despacho_personal dp
+                    WHERE dp.id_despacho = d.id_despacho AND dp.id_usuario = $1)
+            OR EXISTS (SELECT 1 FROM despacho_respuesta dr
+                        WHERE dr.id_despacho = d.id_despacho AND dr.id_usuario = $1
+                          AND dr.decision = 'voy')
+          )`,
+      [idUsuario],
+    );
+    return filas.map((f: any) => Number(f.id_vehiculo));
+  }
+  
   // ============================================================
   // OBTENER DESDE LA VISTA vista_vehiculos
   // ============================================================

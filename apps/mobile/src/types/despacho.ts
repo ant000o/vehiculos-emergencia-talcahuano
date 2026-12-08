@@ -24,6 +24,18 @@ export interface TripulanteDespacho {
   };
 }
 
+export interface RespuestaApoyo {
+  id_despacho: number;
+  id_usuario: number;
+  decision: 'voy' | 'no_voy';
+  fecha_respuesta?: string;
+  usuario?: {
+    id_usuario: number;
+    nombre: string;
+    apellidos: string;
+  };
+}
+
 export interface DespachoEmergencia {
   id_despacho: number;
   fecha_hora_despacho: string;
@@ -42,4 +54,5 @@ export interface DespachoEmergencia {
   id_compania: number;
   compania?: { id_compania: number; numero_compania: number; nombre: string };
   tripulacion?: TripulanteDespacho[];
+  respuestas?: RespuestaApoyo[];
 }

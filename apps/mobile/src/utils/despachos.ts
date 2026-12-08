@@ -16,6 +16,17 @@ export function perteneceATripulacion(
   return (despacho.tripulacion ?? []).some((t) => Number(t.id_usuario) === Number(usuario.id_usuario));
 }
 
+// El usuario respondió "voy a apoyar" a este despacho.
+export function respondioVoy(
+  despacho: DespachoEmergencia,
+  usuario: UsuarioSesion | null | undefined,
+): boolean {
+  if (!usuario) return false;
+  return (despacho.respuestas ?? []).some(
+    (r) => Number(r.id_usuario) === Number(usuario.id_usuario) && r.decision === 'voy',
+  );
+}
+
 export const ETIQUETA_ESTADO: Record<EstadoEmergencia, string> = {
   [EstadoEmergencia.EN_CURSO]: 'EN CURSO',
   [EstadoEmergencia.CONTROLADA]: 'CONTROLADA',

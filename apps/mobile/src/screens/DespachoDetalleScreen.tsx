@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -28,6 +28,7 @@ import {
   ETIQUETA_ESTADO,
   perteneceATripulacion,
   puedeFinalizarDespacho,
+  respondioVoy,
 } from '../utils/despachos';
 import { esMecanico } from '../utils/roles';
 
@@ -44,11 +45,12 @@ const ETIQUETA_ROL: Record<string, string> = {
   [RolEnDespacho.BRIGADISTA]: 'Brigadista',
 };
 
-export default function DespachoDetalleScreen({ route }: any) {
+export default function DespachoDetalleScreen({ route, navigation }: any) {
   const inicial: DespachoEmergencia = route.params.despacho;
   const { usuario } = useAuth();
   const { suscribir } = useRealtime();
 
+  const scrollRef = useRef<ScrollView>(null);
   const [despacho, setDespacho] = useState<DespachoEmergencia>(inicial);
   const [finalizando, setFinalizando] = useState(false);
   const [enviando, setEnviando] = useState<DecisionApoyo | null>(null);
@@ -84,6 +86,8 @@ export default function DespachoDetalleScreen({ route }: any) {
   const tripulacion = despacho.tripulacion ?? [];
   const enCurso = despacho.estado_emergencia === EstadoEmergencia.EN_CURSO;
   const esTripulante = perteneceATripulacion(despacho, usuario);
+  // Respondió "voy a apoyar" (ahora o en una sesión anterior): ya ve el despacho completo.
+  const voyAApoyar = respondioVoy(despacho, usuario) || decision === 'voy';
   const color = COLOR_ESTADO[despacho.estado_emergencia] ?? COLOR_ESTADO[EstadoEmergencia.EN_CURSO];
 
   function confirmarFinalizar() {
@@ -121,13 +125,30 @@ export default function DespachoDetalleScreen({ route }: any) {
     setMensaje(null);
     setEnviando(d);
     try {
-      await responderApoyo(despacho.id_despacho, d);
+      const actualizado = await responderApoyo(despacho.id_despacho, d);
       setDecision(d);
-      setMensaje(
-        d === 'voy'
-          ? 'Registraste que vas a apoyar. Central fue informada.'
-          : 'Registraste que no puedes asistir.',
-      );
+
+      if (d === 'voy') {
+        // Se muestra el despacho completo, con la respuesta ya registrada, y se sube al inicio.
+        setDespacho((prev) => ({
+          ...prev,
+          ...(actualizado ?? {}),
+          respuestas: actualizado?.respuestas ?? [
+            ...(prev.respuestas ?? []),
+            {
+              id_despacho: prev.id_despacho,
+              id_usuario: Number(usuario?.id_usuario),
+              decision: 'voy',
+            },
+          ],
+        }));
+        setMensaje(null);
+        requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: 0, animated: true }));
+      } else {
+        Alert.alert('Respuesta registrada', 'Registraste que no puedes asistir.', [
+          { text: 'Aceptar', onPress: () => navigation?.goBack?.() },
+        ]);
+      }
     } catch (err: any) {
       if (err?.response?.status === 404) {
         setError('El servidor aún no tiene habilitada esta función (pendiente en el backend).');
@@ -141,13 +162,22 @@ export default function DespachoDetalleScreen({ route }: any) {
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <ScrollView contentContainerStyle={styles.contenido}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.contenido}>
         {coords ? (
           <MapaEmergencia latitud={coords[0]} longitud={coords[1]} emoji={emoji} alto={220} />
         ) : (
           <View style={styles.sinMapa}>
             <Text style={{ fontSize: 44 }}>{emoji}</Text>
             <Text style={styles.gris}>Sin ubicación registrada</Text>
+          </View>
+        )}
+
+        {enCurso && !esTripulante && voyAApoyar && (
+          <View style={styles.apoyoConfirmado}>
+            <Text style={styles.apoyoConfirmadoTitulo}>✔ Confirmaste que vas a apoyar</Text>
+            <Text style={styles.apoyoConfirmadoTexto}>
+              Central fue informada. Este despacho también aparece en tu lista de Despachos.
+            </Text>
           </View>
         )}
 
@@ -220,7 +250,7 @@ export default function DespachoDetalleScreen({ route }: any) {
         {error && <Text style={styles.error}>{error}</Text>}
 
         {/* Bombero notificado que no está en la tripulación: decide si apoya. */}
-        {enCurso && !esTripulante && (
+        {enCurso && !esTripulante && !voyAApoyar && (
           <View style={styles.card}>
             <Text style={styles.subtitulo}>¿Puedes apoyar en esta emergencia?</Text>
             <Text style={styles.gris}>
@@ -228,37 +258,25 @@ export default function DespachoDetalleScreen({ route }: any) {
             </Text>
             <View style={styles.botonesFila}>
               <TouchableOpacity
-                style={[
-                  styles.botonVoy,
-                  decision === 'voy' && styles.botonElegido,
-                  !!enviando && styles.deshabilitado,
-                ]}
+                style={[styles.botonVoy, !!enviando && styles.deshabilitado]}
                 onPress={() => responder('voy')}
                 disabled={!!enviando}
               >
                 {enviando === 'voy' ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text style={styles.botonTexto}>
-                    {decision === 'voy' ? '✔ Voy a apoyar' : 'Voy a apoyar'}
-                  </Text>
+                  <Text style={styles.botonTexto}>Voy a apoyar</Text>
                 )}
               </TouchableOpacity>
               <TouchableOpacity
-                style={[
-                  styles.botonNoVoy,
-                  decision === 'no_voy' && styles.botonElegidoGris,
-                  !!enviando && styles.deshabilitado,
-                ]}
+                style={[styles.botonNoVoy, !!enviando && styles.deshabilitado]}
                 onPress={() => responder('no_voy')}
                 disabled={!!enviando}
               >
                 {enviando === 'no_voy' ? (
                   <ActivityIndicator color="#374151" />
                 ) : (
-                  <Text style={styles.botonNoVoyTexto}>
-                    {decision === 'no_voy' ? '✔ No puedo ir' : 'No puedo ir'}
-                  </Text>
+                  <Text style={styles.botonNoVoyTexto}>No puedo ir</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -336,6 +354,15 @@ const styles = StyleSheet.create({
   },
   tripulanteNombre: { fontSize: 14, fontWeight: '600', color: '#1F2937', flex: 1 },
   tripulanteRol: { fontSize: 12, color: '#6B7280' },
+  apoyoConfirmado: {
+    backgroundColor: '#DCFCE7',
+    borderRadius: 16,
+    padding: 14,
+    marginHorizontal: 14,
+    marginTop: 14,
+  },
+  apoyoConfirmadoTitulo: { color: '#166534', fontWeight: '800', fontSize: 15 },
+  apoyoConfirmadoTexto: { color: '#166534', fontSize: 13, marginTop: 4 },
   ok: { color: '#166534', textAlign: 'center', marginTop: 14, paddingHorizontal: 20 },
   error: { color: '#B91C1C', textAlign: 'center', marginTop: 14, paddingHorizontal: 20 },
   botonesFila: { flexDirection: 'row', gap: 10, marginTop: 14 },
@@ -353,8 +380,6 @@ const styles = StyleSheet.create({
     padding: 14,
     alignItems: 'center',
   },
-  botonElegido: { backgroundColor: '#14532D' },
-  botonElegidoGris: { backgroundColor: '#D1D5DB' },
   botonNoVoyTexto: { color: '#374151', fontWeight: '700', fontSize: 15 },
   botonFinalizar: {
     backgroundColor: '#B91C1C',

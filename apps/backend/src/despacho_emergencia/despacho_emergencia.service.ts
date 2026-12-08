@@ -71,6 +71,8 @@ export class DespachoEmergenciaService {
       .leftJoinAndSelect('d.compania', 'compania')
       .leftJoinAndSelect('d.tripulacion', 'tripulacion')
       .leftJoinAndSelect('tripulacion.usuario', 'usuario')
+      .leftJoinAndSelect('d.respuestas', 'respuestas')
+      .leftJoinAndSelect('respuestas.usuario', 'respuestaUsuario')
       .orderBy('d.fecha_hora_despacho', 'DESC');
 
     if (scope === 'COMPANY') {
@@ -78,8 +80,10 @@ export class DespachoEmergenciaService {
       qb.andWhere('d.id_compania = :cid', { cid: user.id_compania });
     } else if (scope === 'PARTICIPATION') {
       if (!user?.sub) throw new ForbiddenException('Usuario no autenticado');
+      // Ve los despachos en que está asignado o en que respondió "voy a apoyar".
       qb.andWhere(
-        'EXISTS (SELECT 1 FROM despacho_personal dp WHERE dp.id_despacho = d.id_despacho AND dp.id_usuario = :uid)',
+        `(EXISTS (SELECT 1 FROM despacho_personal dp WHERE dp.id_despacho = d.id_despacho AND dp.id_usuario = :uid)
+          OR EXISTS (SELECT 1 FROM despacho_respuesta dr WHERE dr.id_despacho = d.id_despacho AND dr.id_usuario = :uid AND dr.decision = 'voy'))`,
         { uid: user.sub },
       );
     } else if (scope === 'NONE') {
@@ -101,6 +105,7 @@ export class DespachoEmergenciaService {
         grifo: true,
         compania: true,
         tripulacion: { usuario: true },
+        respuestas: { usuario: true },
       },
     });
 
@@ -111,9 +116,11 @@ export class DespachoEmergenciaService {
         throw new ForbiddenException('Acceso denegado: el despacho pertenece a otra compañía');
       }
     } else if (scope === 'PARTICIPATION') {
-      const participo = (item.tripulacion || []).some(
-        (t) => Number(t.id_usuario) === Number(user?.sub),
-      );
+      const participo =
+        (item.tripulacion || []).some((t) => Number(t.id_usuario) === Number(user?.sub)) ||
+        (item.respuestas || []).some(
+          (r) => Number(r.id_usuario) === Number(user?.sub) && r.decision === 'voy',
+        );
       if (!participo) {
         throw new ForbiddenException('Acceso denegado: solo puedes consultar despachos en los que participaste');
       }
@@ -203,7 +210,9 @@ export class DespachoEmergenciaService {
       decision: dto.decision,
     });
 
-    return { id_despacho: id, decision: dto.decision };
+    // Se devuelve el despacho completo para que el cliente pueda mostrarlo de inmediato.
+    const despachoCompleto = await this.findOne(id);
+    return { id_despacho: id, decision: dto.decision, despacho: despachoCompleto };
   }
 
   /** Quién respondió "voy" / "no voy" a un despacho (para Central y capitanes). */

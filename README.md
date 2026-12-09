@@ -51,7 +51,7 @@ Móvil (Expo)─┘                      (NestJS API)  └─
 | Base de datos | PostgreSQL + PostGIS en Supabase |
 | Autenticación | JWT (vigencia configurable, 8 h por defecto, sin refresh tokens) · guards de roles |
 | Validación | `class-validator` / `class-transformer` (ValidationPipe con whitelist) |
-| Pruebas de API | Colección Postman en [`docs/postman`](./docs/postman) |
+| Pruebas de API | Colección Postman en [`Fase 3/postman`](<./Fase 3/postman>) |
 | Calidad / CI | oxlint (backend), ESLint (web), GitHub Actions |
 | Despliegue | Render (backend) + Supabase (BD) |
 | Control de versiones | Git + GitHub (monorepo con npm workspaces) |
@@ -64,7 +64,7 @@ Móvil (Expo)─┘                      (NestJS API)  └─
 │   ├── backend/     # API NestJS + TypeORM (módulos por entidad, auth, notificaciones, estadísticas)
 │   ├── web/         # Aplicación web (React + Vite + TS)
 │   └── mobile/      # Aplicación móvil (React Native / Expo + TS)
-├── docs/            # Arquitectura y colección Postman
+├── docs/            # Arquitectura
 ├── Fase 1 / 2 / 3   # Evidencias académicas de cada fase
 ├── .github/         # Workflow de CI, plantillas de PR e Issues
 ├── CONTRIBUTING.md  # Flujo de trabajo con Git y convenciones
@@ -171,7 +171,7 @@ Escanea el QR con Expo Go.
 
 ## 🧪 Pruebas de la API
 
-La carpeta [`docs/postman`](./docs/postman) incluye la colección con pruebas CRUD de las 13 tablas y los entornos *Local* y *Render Producción*. Ver [`README_POSTMAN.md`](./docs/postman/README_POSTMAN.md).
+La carpeta [`Fase 3/postman`](<./Fase 3/postman>) incluye la colección con pruebas CRUD de las 13 tablas y los entornos *Local* y *Render Producción*. Ver [`README_POSTMAN.md`](./docs/postman/README_POSTMAN.md).
 
 ## 🌿 Flujo de trabajo con Git
 
@@ -189,9 +189,11 @@ Docente guía: Diego Garcés Miranda. Working agreements del equipo en el docume
 
 ## 📚 Documentación del proyecto
 
-La documentación de la Fase 1 (mapas, visión, épicas, historias de usuario, backlog) está en la carpeta [`Fase 1/Evidencias Grupales`](<./Fase 1/Evidencias Grupales>). Diagramas en [`docs/architecture`](./docs/architecture).
+La documentación de la Fase 1 (mapas, visión, épicas, historias de usuario, backlog) está en la carpeta [`Fase 1/Evidencias Grupales`](<./Fase 1/Evidencias Grupales>). Diagrama de arquitectura en [`docs/architecture`](./docs/architecture).
 
-La documentación de la Fase 2 (documentos de sprint 0-3) está en la carpeta [`Fase 2/Evidencias Grupales`](<./Fase 2/Evidencias Grupales>).
+La documentación de la Fase 2 (documentos de sprint 0-3, diagramas) está en la carpeta [`Fase 2/Evidencias Grupales`](<./Fase 2/Evidencias Grupales>).
+
+La documentación de la Fase 3 (evidencias del proyecto, pruebas postman) está en la carpeta [`Fase 3/Evidencias Grupales`](<./Fase 3/Evidencias Grupales>).
 
 ## Licencia
 
